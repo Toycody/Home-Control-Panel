@@ -39,21 +39,8 @@
    1970,
    2060,
    2135
-  ]
- },
- "free_to_spend": {
-  "amount": 6150,
-  "spendable": 7300,
-  "bills_before_pay": 1150,
-  "repayments_before_pay": 0,
-  "next_pay": "2026-12-19",
-  "next_pay_name": "Monthly pay"
- },
- "buckets": {
-  "spendable": 7300,
-  "saved": 2450,
-  "rental": 640,
-  "owed": 713600
+  ],
+  "not_yet_imported": 96.4
  },
  "mortgage": {
   "owed": 713600,
@@ -244,21 +231,65 @@
     "id": "a",
     "label": "Racing",
     "yearly": 15000,
-    "spent": 0
+    "spent": 0,
+    "monthly": false
    },
    {
     "id": "b",
     "label": "Travel",
     "yearly": 13000,
-    "spent": 0
+    "spent": 0,
+    "monthly": false
    },
    {
     "id": "c",
-    "label": "Toys, projects and everyday",
-    "yearly": 22000,
-    "spent": 0
+    "label": "Toys and Hobbies",
+    "yearly": 12000,
+    "spent": 0,
+    "monthly": false
+   },
+   {
+    "id": "everyday",
+    "label": "Everyday",
+    "yearly": 10000,
+    "spent": 0,
+    "monthly": true
    }
   ]
  },
- "problems": []
+ "problems": [],
+ "left": {
+  "days_left": 13,
+  "essentials": {
+   "budget": 4500,
+   "spent": 2140,
+   "bills_due": 570,
+   "left": 1790
+  },
+  "pots": [
+   {
+    "id": "everyday",
+    "label": "Everyday",
+    "budget": 833.33,
+    "spent": 512,
+    "left": 321.33
+   }
+  ]
+ },
+ "accounts": {
+  "in_bank": 10390,
+  "owed": 713600,
+  "accounts_counted": 9,
+  "watch": [
+   {
+    "account": "Rental account",
+    "label": "Rental (funds loan 2)",
+    "balance": 640
+   }
+  ]
+ },
+ "next_pay": {
+  "date": "2026-12-19",
+  "name": "Monthly pay"
+ }
 }
