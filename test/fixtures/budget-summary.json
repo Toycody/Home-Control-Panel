@@ -121,7 +121,8 @@
   "debt_free_at_target": {
    "date": "2033-06",
    "label": "mid 2033"
-  }
+  },
+  "interest_12m": 41800
  },
  "net": {
   "target": 9000,

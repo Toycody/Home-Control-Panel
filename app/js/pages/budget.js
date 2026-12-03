@@ -122,10 +122,11 @@ export function render(ctx) {
   const pd = Math.max(0, Math.min(100, m.paid_down_this_month / m.target_monthly * 100));
   h += '<div class="b2">' +
     card('Mortgages', df ? '<span style="color:' + GOOD + ';font-weight:600">Debt-free ' + ctx.esc(df.label) + '</span>' : '',
-      '<div class="bbig">' + money(m.owed) + '</div>' + owedSvg(m.history, 330, 58) +
+      '<div class="bbig">' + money(m.owed) + '</div>' + owedSvg(m.history, 330, 46) +
       rowLine('Paid down this month', money(m.paid_down_this_month) + ' <span class="dim">of ' + money(m.target_monthly) + '</span>') +
       '<div class="bbar"><i style="width:' + pd.toFixed(1) + '%;background:' + INFO + '"></i></div>',
-      'Debt-free date at the last 12 months’ pace' + (dt ? '; ' + ctx.esc(dt.label) + ' at the ' + money(m.target_monthly) + ' target' : '') + '.') +
+      '<b class="bkey">12 months: ' + money(m.paid_down_12m) + ' off the principal, ' + money(m.interest_12m) + ' interest and fees.</b> ' +
+      'Debt-free at that pace' + (dt ? '; ' + ctx.esc(dt.label) + ' at target' : '') + '.') +
     card('Bills, next 14 days', money(s.bills.reduce((a, x) => a + x.amount, 0)),
       s.bills.length ? s.bills.slice(0, 5).map((x) => rowLine(ctx.esc(x.name) + ' <span class="dim">' + (x.late ? 'late · ' : '') + wday(x.due) + '</span>', money(x.amount), x.high || x.late ? BAD : null)).join('')
         : '<div class="bempty">None due. Add your regular bills as Subscriptions in Firefly to see them here.</div>',
