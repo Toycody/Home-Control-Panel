@@ -25,7 +25,10 @@ window.PANEL_CONFIG = {
     { entity: 'scene.theater', friendly: 'Theater', name: 'Theater', sub: 'Movie lighting', icon: 'film' }
   ],
 
-  climate: { entity: 'climate.lounge_ac', friendly: 'Lounge AC', name: 'Air con' },
+  // tempSensor: the room's Zigbee sensor, shown as "Now" on the AC tile (the AC's own reading is used,
+  // and flagged, only when the sensor has no reading).
+  climate: { entity: 'climate.lounge_ac', friendly: 'Lounge AC', name: 'Air con',
+    tempSensor: 'sensor.temp_sensor_temperature', tempSensorFriendly: ['Temp Sensor Temperature'] },
 
   // Met.no's default entity is weather.forecast_home ("Forecast Home").
   weather: { entity: 'weather.forecast_home', friendly: 'Forecast Home' },
@@ -79,6 +82,10 @@ window.PANEL_CONFIG = {
 
   // Uptime Kuma status page (nginx proxies /kuma/ to Kuma; set by install.sh).
   kuma: { slug: 'obsidian' },
+
+  // Household budget (budget-summary service). nginx proxies /budget/summary.json and adds the
+  // token; set it up with deploy/budget.sh on this LXC.
+  budget: { url: '/budget/summary.json', refreshSec: 300 },
 
   cameraRefreshMs: 2000, // tile snapshot interval
   returnHomeAfterSec: 120 // default; can be changed in Settings on the panel

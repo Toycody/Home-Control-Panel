@@ -40,6 +40,9 @@ server {
   }
   #KUMA_END
 
+  # Household budget (read-only JSON). deploy/budget.sh writes this snippet with the token.
+  include /etc/nginx/snippets/hcp-budget*.conf;
+
   # Token exchange/refresh for the one-time login.
   location = /auth/token {
     proxy_pass @HA_URL@;
