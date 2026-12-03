@@ -23,6 +23,8 @@ function money(v, k) {
   const s = k && a >= 10000 ? '$' + (a / 1000).toFixed(a >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : '$' + Math.round(a).toLocaleString('en-AU');
   return (v < 0 ? '−' : '') + s;
 }
+const leftTxt = (x) => x.left >= 0 ? money(x.left) : money(-x.left) + ' over';
+const leftCol = (x) => x.left >= 0 ? GOOD : BAD;
 const day = (iso) => { const d = new Date(iso + 'T00:00:00'); return d.getDate() + ' ' + MON[d.getMonth()]; };
 const wday = (iso) => { const d = new Date(iso + 'T00:00:00'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()]; };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -73,13 +75,16 @@ export function strip(ctx) {
     return '<button class="bstrip glass card p" data-act="page" data-v="budget"><span class="bmsg">' + ctx.svg('budget', 28, 1.6, 'var(--text-3)') +
       '<span>' + (B.err === 'not configured' ? 'Budget not set up yet — see deploy/budget.sh' : B.err ? 'Budget: ' + ctx.esc(B.err) : 'Loading budget…') + '</span></span></button>';
   }
-  const p = s.pace, f = s.free_to_spend, fr = s.freshness, under = p.status === 'under';
-  return '<button class="bstrip glass card p" data-act="page" data-v="budget" aria-label="Budget: ' + ctx.esc(money(p.spent) + ' of ' + money(p.budget) + ' spent, ' + (under ? 'under' : 'over') + ' pace. Free to spend ' + money(f.amount)) + '">' +
+  if (!s.left) return '<button class="bstrip glass card p" data-act="page" data-v="budget"><span class="bmsg">Budget service needs updating (no “left this month” figures yet)</span></button>';
+  const p = s.pace, fr = s.freshness, under = p.status === 'under', e = s.left.essentials, ev = s.left.pots[0];
+  return '<button class="bstrip glass card p" data-act="page" data-v="budget" aria-label="Budget: ' + ctx.esc(money(p.spent) + ' of ' + money(p.budget) + ' spent, ' + (under ? 'under' : 'over') + ' pace. Essentials ' + leftTxt(e) + ' left' + (ev ? ', ' + ev.label + ' ' + leftTxt(ev) + ' left' : '')) + '">' +
     '<span class="bcol"><span class="k">Spent this month</span><span class="bv">' + money(p.spent) + ' <small>of ' + money(p.budget) + '</small></span>' +
       '<span class="s" style="color:' + (under ? GOOD : BAD) + '">' + (under ? 'Under pace' : 'Over pace') + ' · ' + (p.left >= 0 ? money(p.left) + ' left' : money(-p.left) + ' over') + '</span></span>' +
     paceSvg(p, 260, 60) +
-    '<span class="bcol" style="text-align:right;align-items:flex-end"><span class="k">Free to spend</span><span class="bv" style="color:' + (f.amount >= 0 ? GOOD : BAD) + '">' + money(f.amount) + '</span>' +
-      '<span class="s"><i class="fdot" style="background:' + freshDot(fr) + '"></i>' + freshText(fr) + '</span></span></button>';
+    '<span class="bcol bleft"><span class="k lhead"><span>Left this month</span><span class="s"><i class="fdot" style="background:' + freshDot(fr) + '"></i>' + (fr.data_up_to ? 'to ' + day(fr.data_up_to) : 'no data') + '</span></span>' +
+      '<span class="lrow"><span>Essentials</span><b style="color:' + leftCol(e) + '">' + leftTxt(e) + '</b></span>' +
+      (ev ? '<span class="lrow"><span>' + ctx.esc(ev.label) + '</span><b style="color:' + leftCol(ev) + '">' + leftTxt(ev) + '</b></span>' : '') +
+      '</span></button>';
 }
 
 // ---------------------------------------------------------------- Budget page
@@ -97,7 +102,8 @@ export function render(ctx) {
       (B.err === 'not configured' ? 'Set up the budget proxy with <code>deploy/budget.sh</code> on this LXC.' : B.err ? 'Can’t load the budget: ' + ctx.esc(B.err) : 'Loading…') + '</p></section>';
     return;
   }
-  const p = s.pace, f = s.free_to_spend, b = s.buckets, m = s.mortgage, n = s.net, fr = s.freshness, under = p.status === 'under';
+  if (!s.left) { main.innerHTML = '<section class="glass card soon"><h2>Budget</h2><p>The budget service needs updating to show “left this month”.</p></section>'; return; }
+  const p = s.pace, L = s.left, A = s.accounts, m = s.mortgage, n = s.net, fr = s.freshness, under = p.status === 'under';
   const df = m.debt_free_at_current_pace, dt = m.debt_free_at_target;
   let h = '<div class="bhead"><h2>Budget · ' + ctx.esc(p.month) + '</h2><span class="psub"><i class="fdot" style="background:' + freshDot(fr) + '"></i>' + freshText(fr) + '</span></div>';
 
@@ -106,14 +112,16 @@ export function render(ctx) {
   });
 
   h += '<div class="b4">' +
-    tile('Spendable', money(b.spendable), 'everyday accounts') + tile('Saved', money(b.saved), 'savings accounts') +
-    tile('Rental pot', money(b.rental), 'Thorne Street') + tile('Owed', money(b.owed), 'both mortgages') + '</div>';
+    tile('Essentials left', '<span style="color:' + leftCol(L.essentials) + '">' + leftTxt(L.essentials) + '</span>', (L.essentials.bills_due ? money(L.essentials.bills_due) + ' bills still due' : 'of ' + money(L.essentials.budget))) +
+    L.pots.slice(0, 1).map((x) => tile(ctx.esc(x.label) + ' left', '<span style="color:' + leftCol(x) + '">' + leftTxt(x) + '</span>', 'of ' + money(x.budget) + ' a month')).join('') +
+    tile('In the bank', money(A.in_bank), 'all ' + A.accounts_counted + ' accounts') + tile('Owed', money(m.owed), 'both mortgages') + '</div>';
 
   h += '<div class="b2">' +
     card('Spent this month', '<span style="color:' + (under ? GOOD : BAD) + ';font-weight:600">' + (under ? 'Under pace' : 'Over pace') + '</span>',
       '<div class="bbig">' + money(p.spent) + ' <small>of ' + money(p.budget) + '</small></div>' + paceSvg(p, 330, 100) +
-      rowLine(p.left >= 0 ? money(p.left) + ' left for ' + p.days_left + ' days' : money(-p.left) + ' over budget', 'free to spend <b style="color:' + (f.amount >= 0 ? GOOD : BAD) + '">' + money(f.amount) + '</b>'),
-      'Everything paid out of your accounts since the 1st (not transfers, mortgage or savings). Pace is the dashed line to the month’s budget. Free to spend: spending accounts minus bills due before the next pay (' + wday(f.next_pay) + ').') +
+      rowLine(p.left >= 0 ? money(p.left) + ' left for ' + p.days_left + ' days' : money(-p.left) + ' over budget', 'pace today ' + money(p.expected_by_today)) +
+      (p.not_yet_imported ? rowLine('<span class="dim">includes pending at the bank</span>', '<span class="dim">' + money(p.not_yet_imported) + '</span>') : ''),
+      'Everything paid out of your accounts since the 1st (not transfers, mortgage or savings). Pace is the dashed line to the month’s budget. “Left” figures draw down from each budget, whichever account paid.') +
     card('Monthly net', 'target ' + money(n.target),
       '<div class="bbig" style="color:' + (n.months[n.months.length - 1].net >= n.target ? GOOD : 'var(--text)') + '">' + money(n.months[n.months.length - 1].net) + ' <small>so far this month</small></div>' + netSvg(n, 330, 104) +
       rowLine(n.months_on_target + ' of ' + n.months_counted + ' months on target', 'last month ' + money(n.months[n.months.length - 2].net)),
@@ -128,8 +136,9 @@ export function render(ctx) {
       '<b class="bkey">12 months: ' + money(m.paid_down_12m) + ' off the principal, ' + money(m.interest_12m) + ' interest and fees.</b> ' +
       'Debt-free at that pace' + (dt ? '; ' + ctx.esc(dt.label) + ' at target' : '') + '.') +
     card('Bills, next 14 days', money(s.bills.reduce((a, x) => a + x.amount, 0)),
-      s.bills.length ? s.bills.slice(0, 5).map((x) => rowLine(ctx.esc(x.name) + ' <span class="dim">' + (x.late ? 'late · ' : '') + wday(x.due) + '</span>', money(x.amount), x.high || x.late ? BAD : null)).join('')
-        : '<div class="bempty">None due. Add your regular bills as Subscriptions in Firefly to see them here.</div>',
+      (s.bills.length ? s.bills.slice(0, 5).map((x) => rowLine(ctx.esc(x.name) + ' <span class="dim">' + (x.late ? 'late · ' : '') + wday(x.due) + '</span>', money(x.amount), x.high || x.late ? BAD : null)).join('')
+        : '<div class="bempty">None due. Add your regular bills as Subscriptions in Firefly to see them here.</div>') +
+      (A.watch.length ? '<div class="bwatch">' + A.watch.map((w) => rowLine(ctx.esc(w.label), money(w.balance))).join('') + '</div>' : ''),
       null) + '</div>';
 
   const fn = s.fun;
@@ -139,9 +148,9 @@ export function render(ctx) {
       s.above_usual.length ? s.above_usual.map((a) => rowLine(ctx.esc(a.category) + ' <span class="dim">' + money(a.this_month) + ' vs ' + money(a.usual) + '</span>', '+' + a.pct + '%', a.pct >= 50 ? BAD : WARN)).join('')
         : '<div class="bempty">Nothing well above the usual.</div>',
       'This month against the average of the last 6 months.') +
-    card('Fun ' + fn.starts.slice(0, 4), money(fn.yearly) + ' a year',
+    card('Yearly pots ' + fn.starts.slice(0, 4), money(fn.pots.filter((x) => !x.monthly).reduce((a, x) => a + (x.yearly || 0), 0)) + ' a year',
       (!fn.started ? rowLine('Fun this month', money(p.fun_spent) + ' <span class="dim">of ' + money(p.fun_budget) + '</span>') : '') +
-      fn.pots.filter((x) => x.yearly).map((x, i) => '<div class="bpot">' + rowLine(ctx.esc(x.label), money(x.spent) + ' <span class="dim">of ' + money(x.yearly) + '</span>') +
+      fn.pots.filter((x) => x.yearly && !x.monthly).map((x, i) => '<div class="bpot">' + rowLine(ctx.esc(x.label), money(x.spent) + ' <span class="dim">of ' + money(x.yearly) + '</span>') +
         '<div class="bbar"><i style="width:' + Math.max(1.5, Math.min(100, x.spent / x.yearly * 100)).toFixed(1) + '%;background:' + COLS[i % COLS.length] + '"></i></div></div>').join(''),
       fn.started ? 'Unspent fun rolls over month to month.' : 'The pots start ' + day(fn.starts) + '. Unspent fun rolls over.') + '</div>';
 
