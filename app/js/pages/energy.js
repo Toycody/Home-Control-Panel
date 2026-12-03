@@ -147,7 +147,7 @@ export function render(ctx) {
     '<section class="now3">' +
       nowCard('Solar', SOLAR, lv ? kw(lv.solar) : '—', t ? t.solar.toFixed(1) + ' kWh today' : '') +
       nowCard('Home use', HOME, lv ? kw(lv.home) : '—', t ? t.home.toFixed(1) + ' kWh today' : '') +
-      nowCard(gridLabel, lv && lv.grid < -20 ? '#4CC38A' : '#8A8A90', lv ? kw(Math.abs(lv.grid)) : '—', t && t.imp != null ? 'in ' + t.imp.toFixed(1) + ' · out ' + (t.exp || 0).toFixed(1) + ' kWh today' : '') +
+      nowCard(gridLabel, lv && lv.grid < -20 ? '#3DBF84' : '#8A8A90', lv ? kw(Math.abs(lv.grid)) : '—', t && t.imp != null ? 'in ' + t.imp.toFixed(1) + ' · out ' + (t.exp || 0).toFixed(1) + ' kWh today' : '') +
     '</section>' +
     '<section class="glass card pcard"><div class="phead"><div><h2>Last 24 hours</h2><div class="psub">Power, 5-minute averages</div></div>' +
       '<div class="legend"><span><i style="background:' + SOLAR + '"></i>Solar</span><span><i style="background:' + HOME + '"></i>Home use</span></div></div>' +
@@ -196,6 +196,6 @@ export function update(ctx) {
   cards[1].querySelector('.nv').firstChild.textContent = kw(lv.home);
   cards[2].querySelector('.nv').firstChild.textContent = kw(Math.abs(lv.grid));
   cards[2].querySelector('.nl').lastChild.textContent = lv.grid < -20 ? 'Exporting' : 'Importing';
-  cards[2].querySelector('.nl i').style.background = lv.grid < -20 ? '#4CC38A' : '#8A8A90';
+  cards[2].querySelector('.nl i').style.background = lv.grid < -20 ? '#3DBF84' : '#8A8A90';
 }
 export function debug() { return E; }

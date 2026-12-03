@@ -3,7 +3,7 @@
 // The numbers are worked out by the service; this file only draws them.
 
 const B = { s: null, at: 0, err: null };
-const GOOD = '#4CC38A', BAD = '#FF8A8E', BAD2 = '#E8434A', WARN = '#F5C46B', INFO = '#7FA9EE';
+const GOOD = '#3DBF84', BAD = '#F08A7E', BAD2 = '#F06A5B', WARN = '#F2B84B', INFO = '#7FA9EE';
 
 export async function poll(ctx) {
   const url = (ctx.C.budget && ctx.C.budget.url) || '';
@@ -42,12 +42,12 @@ function paceSvg(p, W, H) {
     '<line x1="' + X(0) + '" y1="' + Y(0) + '" x2="' + X(p.days_in_month) + '" y2="' + Y(p.budget).toFixed(1) + '" stroke="#9AA4B2" stroke-width="1.6" stroke-dasharray="6 6"/>' +
     '<path d="' + line + 'L' + X(last[0]).toFixed(1) + ',' + Bm + 'L' + X(0) + ',' + Bm + 'Z" fill="' + col + '" fill-opacity="0.14"/>' +
     '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>' +
-    '<circle cx="' + X(last[0]).toFixed(1) + '" cy="' + Y(last[1]).toFixed(1) + '" r="5.5" fill="' + col + '" stroke="#16171A" stroke-width="3"/></svg>';
+    '<circle cx="' + X(last[0]).toFixed(1) + '" cy="' + Y(last[1]).toFixed(1) + '" r="5.5" fill="' + col + '" stroke="#161A20" stroke-width="3"/></svg>';
 }
 function netSvg(n, W, H) {
   const T = 6, Bm = H - 20, m = n.months, vals = m.map((x) => x.net), hi = Math.max(n.target, ...vals, 1), lo = Math.min(0, ...vals);
   const Y = (v) => T + (hi - v) / (hi - lo) * (Bm - T), step = W / m.length, bw = step * 0.6;
-  let g = '<line x1="0" x2="' + W + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="#3A3A40"/>';
+  let g = '<line x1="0" x2="' + W + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="#2E343D"/>';
   m.forEach((x, i) => {
     const px = i * step + (step - bw) / 2, y0 = Y(0), y1 = Y(x.net), col = x.net >= n.target ? GOOD : x.net >= 0 ? WARN : BAD;
     g += '<rect x="' + px.toFixed(1) + '" y="' + Math.min(y0, y1).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1.5, Math.abs(y1 - y0)).toFixed(1) + '" rx="3" fill="' + col + '"' + (x.partial ? ' fill-opacity="0.4"' : '') + '/>' +

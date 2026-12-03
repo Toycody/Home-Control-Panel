@@ -60,7 +60,7 @@ export function lineChart(el, o) {
     g += '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
   }
   g += '<g class="xh" style="display:none"><line y1="' + T + '" y2="' + (H - B) + '" stroke="rgba(255,255,255,0.35)" stroke-width="1"/>' +
-    o.series.map((s) => '<circle r="5" fill="' + s.color + '" stroke="#16171A" stroke-width="2"/>').join('') + '</g>';
+    o.series.map((s) => '<circle r="5" fill="' + s.color + '" stroke="#161A20" stroke-width="2"/>').join('') + '</g>';
   el.innerHTML = '<div style="position:relative"><svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" style="touch-action:none">' + g +
     '<rect x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + (H - B) + '" fill="transparent"/></svg><div class="tip" style="display:none"></div></div>';
 
