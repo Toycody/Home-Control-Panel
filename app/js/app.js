@@ -11,16 +11,11 @@ const C = Object.assign({}, window.PANEL_DEFAULTS || {}, window.PANEL_CONFIG || 
 const $ = (sel, el) => (el || document).querySelector(sel);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ---------------------------------------------------------------- palettes (Vesta)
+// ---------------------------------------------------------------- accents (house soft palette)
+// [name, accent]. Same order as before (saved choices still match), plus Rach.
 const PALETTES = [
-  ['Violet', '#443485', '#6554AF', '#33276A'],
-  ['Burgundy', '#7A2440', '#A3475F', '#6B1E36'],
-  ['Plum', '#5E3A6E', '#86639A', '#4E2E5E'],
-  ['Slate', '#3E5470', '#6E86A3', '#2F4462'],
-  ['Dusk teal', '#2F5F63', '#5E8C8F', '#244C50'],
-  ['Sage', '#4A6555', '#7A9584', '#3A5446'],
-  ['Sand', '#7A6550', '#A68F77', '#5E4C3C'],
-  ['Graphite', '#4A4A50', '#7C7C84', '#3A3A40']
+  ['Violet', '#7461C9'], ['Burgundy', '#A3475F'], ['Plum', '#86639A'], ['Slate', '#6E86A3'], ['Dusk teal', '#5E8C8F'],
+  ['Sage', '#7A9584'], ['Sand', '#A68F77'], ['Graphite', '#8A8A93'], ['Rach', '#CC8DA3']
 ];
 
 // ---------------------------------------------------------------- icons
@@ -60,13 +55,13 @@ function svg(name, size, sw, color, extra) {
 
 // ---------------------------------------------------------------- settings (per tablet)
 const SKEY = 'hcp.settings';
-const settings = Object.assign({ theme: 0, edge: 35, homeAfter: C.returnHomeAfterSec || 120 }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
+const settings = Object.assign({ theme: 0, homeAfter: C.returnHomeAfterSec || 120 }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
 function saveSettings() { localStorage.setItem(SKEY, JSON.stringify(settings)); }
 function applyTheme() {
   const p = PALETTES[settings.theme] || PALETTES[0];
   const r = document.documentElement.style;
-  r.setProperty('--base', p[1]); r.setProperty('--hi', p[2]); r.setProperty('--glow', p[3]);
-  r.setProperty('--edge', String(settings.edge / 100));
+  r.setProperty('--hi', p[1]); r.setProperty('--glow', p[1]);
+  r.setProperty('--base', 'color-mix(in srgb, ' + p[1] + ' 70%, black)');
 }
 
 // ---------------------------------------------------------------- state
@@ -290,7 +285,7 @@ function renderGlance() {
   if (k.ready) {
     srvV = k.up + '/' + k.total + '<span style="font-size:13px;color:var(--text-2)"> up</span>';
     srvS = k.down.length ? '<span class="bad">' + esc(k.down.map((m) => m.name).join(', ')) + ' down</span>' : 'All services healthy';
-    dots = '<span class="dots">' + k.monitors.slice(0, 18).map((m) => '<i style="background:' + (m.status === 0 ? '#E8434A;box-shadow:0 0 8px rgba(232,67,74,0.7)' : m.status === 1 ? '#4CC38A' : '#F5C46B') + ';opacity:' + (m.status === 0 ? 1 : 0.8) + '"></i>').join('') + '</span>';
+    dots = '<span class="dots">' + k.monitors.slice(0, 18).map((m) => '<i style="background:' + (m.status === 0 ? '#F06A5B;box-shadow:0 0 8px rgba(232,67,74,0.7)' : m.status === 1 ? '#3DBF84' : '#F2B84B') + ';opacity:' + (m.status === 0 ? 1 : 0.8) + '"></i>').join('') + '</span>';
   } else { srvV = '—/—<span style="font-size:13px;color:var(--text-2)"> up</span>'; srvS = k.err === 'not configured' ? 'Uptime Kuma not configured' : k.err ? 'Uptime Kuma unreachable' : 'Loading…'; srvCls = ' pending'; }
   el.innerHTML =
     '<button class="gl p' + (down == null ? ' pending' : '') + '" data-act="page" data-v="network"><span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px"><span class="k">Internet</span>' +
@@ -303,7 +298,7 @@ function renderAlert() {
   const el = $('#alert'); if (!el) return;
   const k = Servers.summary();
   if (!k.ready || !k.down.length) { el.innerHTML = ''; return; }
-  el.innerHTML = '<button class="alert p" data-act="page" data-v="servers">' + svg('M12 7.5v5.5M12 16.5h.01', 22, 2, '#FF5C62', '') .replace('<path', '<circle cx="12" cy="12" r="9"></circle><path') +
+  el.innerHTML = '<button class="alert p" data-act="page" data-v="servers">' + svg('M12 7.5v5.5M12 16.5h.01', 22, 2, '#F06A5B', '') .replace('<path', '<circle cx="12" cy="12" r="9"></circle><path') +
     '<span>' + esc(k.down.length === 1 ? k.down[0].name + ' down' : k.down.length + ' services down') + '</span></button>';
 }
 async function pollBudget() {
@@ -449,8 +444,7 @@ function updateAc() {
   const pol = (a, r) => { const rad = a * Math.PI / 180; return [118 + r * Math.cos(rad), 118 + r * Math.sin(rad)]; };
   const arc = (a0, a1, r) => { const p0 = pol(a0, r), p1 = pol(a1, r); return 'M' + p0[0].toFixed(1) + ',' + p0[1].toFixed(1) + ' A' + r + ',' + r + ' 0 ' + ((a1 - a0) > 180 ? 1 : 0) + ' 1 ' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1); };
   const ang = (t) => 135 + 270 * Math.max(0, Math.min(1, (t - MIN) / (MAX - MIN)));
-  let g = '<path d="' + arc(135, 405, 100) + '" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="17" stroke-linecap="round"/>' +
-          '<path d="' + arc(135, 405, 100) + '" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="17" stroke-linecap="round" transform="translate(0,-1)"/>';
+  let g = '<path d="' + arc(135, 405, 100) + '" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="17" stroke-linecap="round"/>';
   if (v && v.target != null) {
     g += '<path d="' + arc(135, Math.max(136, ang(v.target)), 100) + '" fill="none" stroke="' + color + '" stroke-width="17" stroke-linecap="round" opacity="' + (on ? 1 : 0.35) + '"/>';
     if (v.current != null) { const c = pol(ang(v.current), 100); g += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="8" fill="#F2F2F2" stroke="#1A2130" stroke-width="3"/>'; }
@@ -618,18 +612,13 @@ function renderOverlay() {
       '<div class="shead"><div><h2>Settings</h2><div class="sub">This tablet · v' + VERSION + (S.haVersion ? ' · Home Assistant ' + esc(S.haVersion) : '') + '</div></div>' +
         '<button class="close small p" data-act="close" aria-label="Close">' + svg('close', 22, 2.2) + '</button></div>' +
       '<div style="display:flex;flex-direction:column;gap:12px"><span style="font-size:17px;font-weight:500">Accent colour · ' + PALETTES[settings.theme][0] + '</span>' +
-        '<div class="swatches">' + PALETTES.map((p, i) => '<button class="sw' + (settings.theme === i ? ' sel' : '') + '" data-act="theme" data-v="' + i + '" aria-label="' + p[0] + '" style="background:linear-gradient(180deg,' + p[2] + ',' + p[1] + ')"></button>').join('') + '</div></div>' +
-      '<div style="display:flex;flex-direction:column;gap:12px"><div class="srow"><span>Edge depth</span><span class="muted" id="edgelbl">' + settings.edge + '%</span></div>' +
-        '<input class="range" id="edge" type="range" min="0" max="100" step="5" value="' + settings.edge + '" aria-label="Edge depth">' +
-        '<div class="srow"><span class="muted">Flat</span><span class="muted">Domed</span></div></div>' +
+        '<div class="swatches">' + PALETTES.map((p, i) => '<button class="sw' + (settings.theme === i ? ' sel' : '') + '" data-act="theme" data-v="' + i + '" aria-label="' + p[0] + '" style="background:' + p[1] + '"></button>').join('') + '</div></div>' +
       '<div class="srow"><span>Return to Home after</span><div class="seg recessed">' + [[60, '1 min'], [120, '2 min'], [300, '5 min']].map(([s, l]) =>
         '<button class="p' + (settings.homeAfter === s ? ' accent' : '') + '" data-act="homeafter" data-v="' + s + '">' + l + '</button>').join('') + '</div></div>' +
-      '<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:500">Diagnostics · Home Assistant ' + (S.conn === 'connected' ? '<span style="color:#4CC38A">connected</span>' : '<span style="color:#FF8A8E">' + S.conn + '</span>') + '</span>' +
+      '<div style="display:flex;flex-direction:column;gap:10px"><span style="font-size:17px;font-weight:500">Diagnostics · Home Assistant ' + (S.conn === 'connected' ? '<span style="color:#3DBF84">connected</span>' : '<span style="color:#F08A7E">' + S.conn + '</span>') + '</span>' +
         '<div class="diag">' + diag + '</div></div>' +
       '<div class="btnrow"><button class="pill small p" data-act="reload">Reload panel</button><button class="pill small p" data-act="signout">Sign out of Home Assistant</button></div>' +
       '</section>';
-    const r = $('#edge');
-    r.addEventListener('input', () => { settings.edge = +r.value; $('#edgelbl').textContent = r.value + '%'; applyTheme(); saveSettings(); });
   }
 }
 

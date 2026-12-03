@@ -35,7 +35,7 @@ export function summary() {
   return { ready: true, err: K.err, total: K.monitors.length, up: K.monitors.filter((m) => m.status === 1).length, down, monitors: K.monitors };
 }
 
-const COL = { 0: '#E8434A', 1: '#4CC38A', 2: '#F5C46B', 3: '#6E86A3' };
+const COL = { 0: '#F06A5B', 1: '#3DBF84', 2: '#F2B84B', 3: '#6E86A3' };
 const ago = (t) => { if (!t) return ''; const m = Math.round((Date.now() - t) / 60e3); return m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; };
 
 export function render(ctx) {
@@ -49,16 +49,16 @@ export function render(ctx) {
   const avgUp = ups.length ? ups.reduce((a, b) => a + b, 0) / ups.length : null;
   ctx.$('#main').innerHTML =
     '<section class="now3">' +
-      sumCard('Up', s.up + '<span>/' + s.total + '</span>', 'services responding', '#4CC38A') +
-      sumCard('Down', String(s.down.length), s.down.length ? s.down.map((m) => m.name).join(', ') : 'all clear', s.down.length ? '#E8434A' : '#8A8A90') +
+      sumCard('Up', s.up + '<span>/' + s.total + '</span>', 'services responding', '#3DBF84') +
+      sumCard('Down', String(s.down.length), s.down.length ? s.down.map((m) => m.name).join(', ') : 'all clear', s.down.length ? '#F06A5B' : '#8A8A90') +
       sumCard('Uptime 24 h', avgUp == null ? '—' : (avgUp * 100).toFixed(2) + '<span>%</span>', 'average across services', null) +
     '</section>' +
     '<section class="glass card pcard" style="flex:1 1 auto;min-height:0"><div class="phead"><div><h2>Monitors</h2><div class="psub">Uptime Kuma · updated ' + new Date(K.at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) + ' · last 24 checks</div></div></div>' +
       '<div class="mons noscroll">' + s.monitors.slice().sort((a, b) => (a.status === 0 ? -1 : 0) - (b.status === 0 ? -1 : 0)).map((m) =>
         '<div class="mon"><i class="dot" style="background:' + (COL[m.status] || '#7A7A80') + (m.status === 0 ? ';box-shadow:0 0 10px rgba(232,67,74,0.7)' : '') + '"></i>' +
           '<div class="mn"><b>' + ctx.esc(m.name) + '</b><span>' + ctx.esc(m.group) + (m.status === 0 ? ' · <em>down ' + ago(m.since) + '</em>' : m.ping != null ? ' · ' + m.ping + ' ms' : '') + '</span></div>' +
-          '<div class="beats">' + m.beats.map((b) => '<i style="background:' + (COL[b.status] || '#3A3A40') + (b.status === 0 ? ';height:26px' : '') + '"></i>').join('') + '</div>' +
-          '<div class="mu" style="color:' + (m.uptime == null ? '#8A8A90' : m.uptime < 0.95 ? '#FF8A8E' : m.uptime < 0.997 ? '#F5C46B' : '#F2F2F2') + '">' + (m.uptime == null ? '—' : (m.uptime * 100).toFixed(m.uptime === 1 ? 0 : 1) + '%') + '</div></div>').join('') +
+          '<div class="beats">' + m.beats.map((b) => '<i style="background:' + (COL[b.status] || '#2E343D') + (b.status === 0 ? ';height:26px' : '') + '"></i>').join('') + '</div>' +
+          '<div class="mu" style="color:' + (m.uptime == null ? '#8A8A90' : m.uptime < 0.95 ? '#F08A7E' : m.uptime < 0.997 ? '#F2B84B' : '#F2F2F2') + '">' + (m.uptime == null ? '—' : (m.uptime * 100).toFixed(m.uptime === 1 ? 0 : 1) + '%') + '</div></div>').join('') +
       '</div></section>';
 }
 function sumCard(label, value, sub, color) {

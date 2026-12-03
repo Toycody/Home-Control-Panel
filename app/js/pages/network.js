@@ -117,12 +117,12 @@ function renderStarlink(ctx) {
   const pAvg = pm.length ? pm.reduce((a, b) => a + b, 0) / pm.length : null;
   const pWorst = N.ping && N.ping.max.length ? Math.max(...N.ping.max.map((p) => p[1]).filter((v) => v != null)) : null;
   const m = N.month;
-  el.innerHTML = '<div class="phead"><div><h2>Starlink dish</h2><div class="psub">' + (alerts.length ? '<span style="color:#F5C46B">' + ctx.esc(alerts.join(' · ')) + '</span>' : 'No alerts') + '</div></div></div>' +
+  el.innerHTML = '<div class="phead"><div><h2>Starlink dish</h2><div class="psub">' + (alerts.length ? '<span style="color:#F2B84B">' + ctx.esc(alerts.join(' · ')) + '</span>' : 'No alerts') + '</div></div></div>' +
     '<div class="stat4">' +
-      stat('Connection', conn == null ? '—' : conn ? 'Online' : 'Offline', '', up != null ? 'up ' + fmtDur(up) : '', conn === false ? '#E8434A' : conn ? '#4CC38A' : null) +
+      stat('Connection', conn == null ? '—' : conn ? 'Online' : 'Offline', '', up != null ? 'up ' + fmtDur(up) : '', conn === false ? '#F06A5B' : conn ? '#3DBF84' : null) +
       stat('Ping', ping == null ? '—' : Math.round(ping), 'ms', pAvg != null ? '12 h avg ' + Math.round(pAvg) + ' ms' : '') +
       stat('Drop rate', drop == null ? '—' : drop < 1 ? drop.toFixed(2) : drop.toFixed(1), '%', 'packets lost now') +
-      stat('Sky view', obs == null ? '—' : obs ? 'Obstructed' : 'Clear', '', obs ? 'something is blocking' : 'no obstructions', obs ? '#F5C46B' : obs === false ? '#4CC38A' : null) +
+      stat('Sky view', obs == null ? '—' : obs ? 'Obstructed' : 'Clear', '', obs ? 'something is blocking' : 'no obstructions', obs ? '#F2B84B' : obs === false ? '#3DBF84' : null) +
       stat('Dish power', power == null ? '—' : Math.round(power), 'W', m && m.energyToday ? m.energyToday.toFixed(2) + ' kWh today' : '') +
       stat('Data this month', m ? (m.down + m.up).toFixed(m.down + m.up >= 100 ? 0 : 1) : '—', 'GB', m ? '↓ ' + m.down.toFixed(0) + ' · ↑ ' + m.up.toFixed(0) + ' GB' : '') +
       stat('Worst ping 12 h', pWorst == null ? '—' : Math.round(pWorst), 'ms', '5-minute peak') +
