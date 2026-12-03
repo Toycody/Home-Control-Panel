@@ -3,8 +3,9 @@ import { HAClient } from './ha.js';
 import * as Energy from './pages/energy.js';
 import * as Network from './pages/network.js';
 import * as Servers from './pages/servers.js';
+import * as Budget from './pages/budget.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.4.0';
 // Defaults from config.example.js, overridden section by section by the host's config.js.
 const C = Object.assign({}, window.PANEL_DEFAULTS || {}, window.PANEL_CONFIG || {});
 const $ = (sel, el) => (el || document).querySelector(sel);
@@ -49,7 +50,8 @@ const ICON = {
   servers: 'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',
   shopping: 'M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2M10 20.5h.01M17 20.5h.01',
   cameras: 'M3 7h3l2-2.5h8L18 7h3v12H3zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
-  network: 'M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0M12 19h.01'
+  network: 'M2 8.5a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0M12 19h.01',
+  budget: 'M4 19V9M10 19V5M16 19v-7M21 19H3'
 };
 function svg(name, size, sw, color, extra) {
   const d = ICON[name] || name;
@@ -100,6 +102,7 @@ function configEntries() {
   C.lights.forEach((l, i) => out.push(['light' + i, l.entity, l.friendly, l.name]));
   C.scenes.forEach((s, i) => out.push(['scene' + i, s.entity, s.friendly, s.name]));
   out.push(['climate', C.climate.entity, C.climate.friendly, C.climate.name]);
+  if (C.climate.tempSensor) out.push(['acTemp', C.climate.tempSensor, C.climate.tempSensorFriendly, 'Room temperature (AC tile)']);
   out.push(['weather', C.weather.entity, C.weather.friendly, 'Weather']);
   C.cameras.forEach((c, i) => { out.push(['camStill' + i, c.still, null, c.name + ' (tile)']); out.push(['camLive' + i, c.live, null, c.name + ' (full screen)']); });
   for (const [prefix, group, title] of [['en.', C.energy, 'Energy'], ['sl.', C.starlink, 'Starlink']]) {
@@ -192,7 +195,7 @@ function renderShell() {
     '<div id="overlay"></div><div id="toast"></div>';
   renderNav(); renderClock(); renderConn();
 }
-const PAGES = [['home', 'Home'], ['energy', 'Energy'], ['servers', 'Servers'], ['shopping', 'Shopping'], ['cameras', 'Cameras'], ['network', 'Network']];
+const PAGES = [['home', 'Home'], ['budget', 'Budget'], ['energy', 'Energy'], ['servers', 'Servers'], ['shopping', 'Shopping'], ['cameras', 'Cameras'], ['network', 'Network']];
 function renderNav() {
   $('#nav').innerHTML = PAGES.map(([id, label]) =>
     '<button class="tab p' + (S.page === id ? ' glass on' : '') + '" data-act="page" data-v="' + id + '" aria-current="' + (S.page === id ? 'page' : 'false') + '">' + svg(id, 26, 1.8) + '<span>' + label + '</span></button>').join('');
@@ -218,6 +221,7 @@ function renderPage() {
   if (S.page === 'energy') { Energy.render(ctx); Energy.load(ctx); return; }
   if (S.page === 'network') { Network.render(ctx); Network.load(ctx); return; }
   if (S.page === 'servers') { Servers.render(ctx); return; }
+  if (S.page === 'budget') { Budget.render(ctx); pollBudget(); return; }
   const info = {
     shopping: ['Shopping', 'The shopping list shared with Vesta through Obsidian. Comes once the vault sync is set up.'],
     cameras: ['Cameras', 'Large live views of both cameras with recent events. Coming later — tap a camera on Home for full screen meanwhile.']
@@ -250,7 +254,7 @@ function renderHome() {
     '<div class="row2">' +
       '<section class="ac glass card" aria-label="Air conditioning">' +
         '<div class="dial"><svg id="acsvg" width="146" height="146" viewBox="0 0 236 236"></svg>' +
-          '<div class="mid"><span class="lbl">Target</span><span class="big" id="actarget"></span><span class="lbl" id="accur"></span></div></div>' +
+          '<div class="mid"><span class="lbl">Set</span><span class="big" id="actarget"></span><span class="lbl now" id="accur"></span></div></div>' +
         '<div class="acside">' +
           '<div class="actitle"><h2>' + esc(C.climate.name || 'Air con') + '</h2><span id="acstatus"></span></div>' +
           '<div class="acrow"><button class="chip p" id="acchip" data-act="acsheet"></button>' +
@@ -261,6 +265,7 @@ function renderHome() {
       '</section>' +
       '<section class="glance glass card" id="glance" aria-label="Network and servers at a glance"></section>' +
     '</div>' +
+    '<div id="bstrip">' + Budget.strip(ctx) + '</div>' +
     '<section class="weather glass card" id="weather" aria-label="Weather"></section>';
   updateLights(); updateScenes(); updateAc(); renderWeather(); renderGlance(); refreshCams(true);
 }
@@ -300,6 +305,11 @@ function renderAlert() {
   if (!k.ready || !k.down.length) { el.innerHTML = ''; return; }
   el.innerHTML = '<button class="alert p" data-act="page" data-v="servers">' + svg('M12 7.5v5.5M12 16.5h.01', 22, 2, '#FF5C62', '') .replace('<path', '<circle cx="12" cy="12" r="9"></circle><path') +
     '<span>' + esc(k.down.length === 1 ? k.down[0].name + ' down' : k.down.length + ' services down') + '</span></button>';
+}
+async function pollBudget() {
+  await Budget.poll(ctx);
+  if (S.page === 'home' && $('#bstrip')) $('#bstrip').innerHTML = Budget.strip(ctx);
+  if (S.page === 'budget' && !S.overlay) Budget.render(ctx);
 }
 async function pollKuma() {
   await Servers.poll(ctx);
@@ -422,8 +432,11 @@ function acView() {
   const modes = MODE_ORDER.filter((m) => (a.hvac_modes || ['off', 'cool', 'heat']).includes(m));
   let last = localStorage.getItem(acLastKey);
   if (!last || !modes.includes(last)) last = modes.includes('cool') ? 'cool' : (modes.find((m) => m !== 'off') || 'cool');
+  // Room temperature: the Zigbee sensor when it has a reading, else the AC's own (flagged, it reads warm near the unit)
+  const sensor = num('acTemp');
+  const current = sensor != null ? sensor : (a.current_temperature != null ? +a.current_temperature : null);
   return {
-    mode, target: target != null ? +target : null, current: a.current_temperature, modes, last,
+    mode, target: target != null ? +target : null, current, fromAc: sensor == null && current != null, modes, last,
     min: a.min_temp != null ? +a.min_temp : 16, max: a.max_temp != null ? +a.max_temp : 30,
     step: a.target_temp_step || 0.5, action: a.hvac_action, fan: a.fan_mode, fans: a.fan_modes || []
   };
@@ -445,7 +458,8 @@ function updateAc() {
   }
   $('#acsvg').innerHTML = g;
   $('#actarget').innerHTML = v && v.target != null ? v.target.toFixed(1) + '<span>°</span>' : '—';
-  $('#accur').textContent = v && v.current != null ? 'Inside ' + (+v.current).toFixed(1) + '°' : '';
+  $('#accur').textContent = v && v.current != null ? 'Now ' + (+v.current).toFixed(1) + '°' + (v.fromAc ? ' (AC)' : '') : '';
+  $('#accur').title = v && v.fromAc ? 'From the air con’s own sensor: the room sensor has no reading' : '';
   $('#acstatus').textContent = !v ? (S.conn === 'connected' ? 'Not found' : '') : v.mode === 'off' ? 'Off' : (ACTION_LABEL[v.action] || MODE_LABEL[v.mode] || v.mode);
   const chip = $('#acchip');
   const iconMode = !v ? 'off' : v.mode === 'off' ? v.last : v.mode;
@@ -583,7 +597,7 @@ function renderOverlay() {
     if (!v) { closeOverlay(); return; }
     const scroll = o.querySelector('.sheet');
     o.innerHTML = '<div class="scrim" data-act="close"></div><section class="sheet bottom" role="dialog" aria-label="Air con options"' + (scroll ? ' style="animation:none"' : '') + '>' +
-      '<div class="shead"><div><h2>' + esc(C.climate.name || 'Air con') + '</h2><div class="sub">' + esc((v.mode === 'off' ? 'Off' : (ACTION_LABEL[v.action] || MODE_LABEL[v.mode])) + (v.current != null ? ' · inside ' + (+v.current).toFixed(1) + '°' : '') + (v.target != null ? ' · target ' + v.target.toFixed(1) + '°' : '')) + '</div></div>' +
+      '<div class="shead"><div><h2>' + esc(C.climate.name || 'Air con') + '</h2><div class="sub">' + esc((v.mode === 'off' ? 'Off' : (ACTION_LABEL[v.action] || MODE_LABEL[v.mode])) + (v.current != null ? ' · now ' + (+v.current).toFixed(1) + '°' + (v.fromAc ? ' (AC sensor)' : '') : '') + (v.target != null ? ' · set ' + v.target.toFixed(1) + '°' : '')) + '</div></div>' +
         '<button class="close small p" data-act="close" aria-label="Close">' + svg('close', 22, 2.2) + '</button></div>' +
       '<div class="modes" style="grid-template-columns:repeat(' + v.modes.length + ',minmax(0,1fr))">' + v.modes.map((m) =>
         '<button class="mode p ' + (v.mode === m ? 'accent' : 'small') + '" data-act="acmode" data-v="' + m + '" aria-pressed="' + (v.mode === m) + '">' + svg(MODE_ICON[m], 24) + '<span>' + MODE_LABEL[m] + '</span></button>').join('') + '</div>' +
@@ -685,6 +699,7 @@ function startTimers() {
   }, 5000);
   setInterval(() => { if (S.page === 'home') renderWeather(); }, 5 * 60 * 1000); // roll the hourly strip forward
   setInterval(pollKuma, 60 * 1000); pollKuma();
+  setInterval(pollBudget, ((C.budget && C.budget.refreshSec) || 300) * 1000); pollBudget();
   setInterval(() => loadPageData(false), 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { S.lastInteract = 0; refreshCams(true); } });
 }

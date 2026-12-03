@@ -25,6 +25,7 @@ const states = {
   'camera.vigi_c450_mainstream': { s: 'idle', a: { friendly_name: 'Entry main', entity_picture: '/api/camera_proxy/camera.vigi_c450_mainstream?token=abc' } },
   'camera.vigi_c540_minorstream': { s: 'unavailable', a: { friendly_name: 'Drive sub' } },
   'camera.vigi_c540_mainstream': { s: 'idle', a: { friendly_name: 'Drive main', entity_picture: '/api/camera_proxy/camera.vigi_c540_mainstream?token=abc' } },
+  'sensor.temp_sensor_temperature': { s: '23.4', a: { friendly_name: 'Temp Sensor Temperature', unit_of_measurement: '°C', device_class: 'temperature' } },
   'sensor.other': { s: '1', a: { friendly_name: 'Something else' } },
   // Shelly: IDs deliberately differ for one entity to exercise friendly-name matching
   'sensor.shelly_inverter_power': { s: '-3.24', a: { friendly_name: 'Shelly Inverter Power', unit_of_measurement: 'kW' } },
@@ -186,6 +187,10 @@ const server = http.createServer((req, res) => {
     const hue = u.pathname.includes('c450') ? '#2A3C55' : '#3B4A66', t = new Date().toLocaleTimeString();
     res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
     return res.end('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + hue + '"/><stop offset="1" stop-color="#1C2019"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><text x="620" y="40" fill="#fff" font-family="monospace" font-size="20" text-anchor="end">' + t + '</text></svg>');
+  }
+  if (u.pathname === '/budget/summary.json') {   // made-up sample numbers; set BUDGET=off to test the error state
+    if (process.env.BUDGET === 'off') { res.writeHead(502); return res.end('bad gateway'); }
+    res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'budget-summary.json')));
   }
   if (u.pathname === '/kuma/api/status-page/obsidian') {
     let id = 0; const groups = KUMA.map(([name, ms]) => ({ name, monitorList: ms.map((n) => ({ id: ++id, name: n })) }));

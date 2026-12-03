@@ -1,0 +1,263 @@
+{
+ "generated_at": "2026-12-18T09:30:00+11:00",
+ "today": "2026-12-18",
+ "freshness": {
+  "data_up_to": "2026-12-16",
+  "age_days": 2,
+  "level": "ok"
+ },
+ "pace": {
+  "month": "December 2026",
+  "day": 18,
+  "days_in_month": 31,
+  "days_left": 13,
+  "budget": 8667,
+  "spent": 2135,
+  "left": 6532,
+  "expected_by_today": 5032,
+  "status": "under",
+  "pct_of_budget": 24.6,
+  "fun_spent": 1240,
+  "fun_budget": 4167,
+  "fun_rollover": 0,
+  "daily_cumulative": [
+   180,
+   275,
+   335,
+   575,
+   685,
+   755,
+   1175,
+   1205,
+   1325,
+   1375,
+   1415,
+   1575,
+   1650,
+   1710,
+   1740,
+   1970,
+   2060,
+   2135
+  ]
+ },
+ "free_to_spend": {
+  "amount": 6150,
+  "spendable": 7300,
+  "bills_before_pay": 1150,
+  "repayments_before_pay": 0,
+  "next_pay": "2026-12-19",
+  "next_pay_name": "Monthly pay"
+ },
+ "buckets": {
+  "spendable": 7300,
+  "saved": 2450,
+  "rental": 640,
+  "owed": 713600
+ },
+ "mortgage": {
+  "owed": 713600,
+  "paid_down_this_month": 6100,
+  "target_monthly": 9000,
+  "paid_down_12m": 86400,
+  "history": [
+   {
+    "month": "2025-12",
+    "owed": 800000
+   },
+   {
+    "month": "2026-01",
+    "owed": 792800
+   },
+   {
+    "month": "2026-02",
+    "owed": 785600
+   },
+   {
+    "month": "2026-03",
+    "owed": 778400
+   },
+   {
+    "month": "2026-04",
+    "owed": 774200
+   },
+   {
+    "month": "2026-05",
+    "owed": 764000
+   },
+   {
+    "month": "2026-06",
+    "owed": 756800
+   },
+   {
+    "month": "2026-07",
+    "owed": 749600
+   },
+   {
+    "month": "2026-08",
+    "owed": 742400
+   },
+   {
+    "month": "2026-09",
+    "owed": 738200
+   },
+   {
+    "month": "2026-10",
+    "owed": 728000
+   },
+   {
+    "month": "2026-11",
+    "owed": 720800
+   },
+   {
+    "month": "now",
+    "owed": 713600
+   }
+  ],
+  "debt_free_at_current_pace": {
+   "date": "2034-09",
+   "label": "late 2034"
+  },
+  "debt_free_at_target": {
+   "date": "2033-06",
+   "label": "mid 2033"
+  }
+ },
+ "net": {
+  "target": 9000,
+  "months": [
+   {
+    "month": "2025-12",
+    "net": 9800,
+    "partial": false
+   },
+   {
+    "month": "2026-01",
+    "net": 11200,
+    "partial": false
+   },
+   {
+    "month": "2026-02",
+    "net": 4200,
+    "partial": false
+   },
+   {
+    "month": "2026-03",
+    "net": 7100,
+    "partial": false
+   },
+   {
+    "month": "2026-04",
+    "net": 10300,
+    "partial": false
+   },
+   {
+    "month": "2026-05",
+    "net": 4600,
+    "partial": false
+   },
+   {
+    "month": "2026-06",
+    "net": 12800,
+    "partial": false
+   },
+   {
+    "month": "2026-07",
+    "net": 5100,
+    "partial": false
+   },
+   {
+    "month": "2026-08",
+    "net": 3900,
+    "partial": false
+   },
+   {
+    "month": "2026-09",
+    "net": 8900,
+    "partial": false
+   },
+   {
+    "month": "2026-10",
+    "net": 11800,
+    "partial": false
+   },
+   {
+    "month": "2026-11",
+    "net": 9400,
+    "partial": false
+   },
+   {
+    "month": "2026-12",
+    "net": 2100,
+    "partial": true
+   }
+  ],
+  "months_on_target": 5,
+  "months_counted": 12
+ },
+ "bills": [
+  {
+   "name": "Power",
+   "due": "2026-12-22",
+   "amount": 240,
+   "late": false,
+   "high": false
+  },
+  {
+   "name": "Water",
+   "due": "2026-12-28",
+   "amount": 330,
+   "late": false,
+   "high": false
+  },
+  {
+   "name": "Car insurance",
+   "due": "2026-12-30",
+   "amount": 580,
+   "late": false,
+   "high": true,
+   "usual": 410,
+   "last_amount": 580
+  }
+ ],
+ "above_usual": [
+  {
+   "category": "Utilities",
+   "this_month": 610,
+   "usual": 300,
+   "pct": 103
+  },
+  {
+   "category": "Restaurants",
+   "this_month": 260,
+   "usual": 180,
+   "pct": 44
+  }
+ ],
+ "fun": {
+  "yearly": 50000,
+  "starts": "2027-01-01",
+  "started": false,
+  "pots": [
+   {
+    "id": "a",
+    "label": "Racing",
+    "yearly": 15000,
+    "spent": 0
+   },
+   {
+    "id": "b",
+    "label": "Travel",
+    "yearly": 13000,
+    "spent": 0
+   },
+   {
+    "id": "c",
+    "label": "Toys, projects and everyday",
+    "yearly": 22000,
+    "spent": 0
+   }
+  ]
+ },
+ "problems": []
+}

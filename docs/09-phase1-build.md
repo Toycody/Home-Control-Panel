@@ -80,3 +80,26 @@ Tiles fall back to the main-stream snapshot when the sub-stream entity is missin
 # Fix (v0.3.1, 2026-11-24)
 - **Live cards showed 0:** the Shelly power sensors report in **kW** on this system; the panel assumed W. Live values now honour the sensor's unit (W/kW/MW).
 - **Today's solar vs HA's "Daily Solar" (38.2 vs 39.7):** integrating sampled power runs a few % low (HA only records power when it changes past a threshold, and the current hour wasn't included). Solar totals now use the **inverter's energy counter** (per day) and, for today, **HA's Daily Solar meter** directly, so they match Home Assistant. Home use stays power-integrated (today from 5-minute means, ~5 min behind).
+
+---
+
+# Phase 3 — Budget tab, Home budget strip, AC Set + Now (v0.4, 2026-12-03)
+
+## Decisions
+| # | Decision |
+|---|---|
+| D40 | **Budget data comes from the household budget-summary service** (repo Toycody/household-budget, port 8091 on the docker LXC). The panel only draws it; the numbers are worked out once there and shared with the phone app and Home Assistant. |
+| D41 | **nginx proxies `/budget/summary.json` and adds the token** (snippet written by `deploy/budget.sh`, mode 600). The tablet never holds the token, and only that one read-only file is passed through. |
+| D42 | Home gets a **budget strip** between the AC/glance row and the weather: spent this month with a pace sparkline, free to spend, data freshness. Tapping it opens the Budget tab. To fit: cameras 212→168 px, light tiles 272→220 px, weather padding trimmed. Nothing removed. |
+| D43 | **Budget is the 2nd of 7 tabs.** Page: buckets, month at a pace + free to spend, monthly net, mortgages (debt-free date), bills next 14 days, above usual, fun pots, each with a one-line explanation. Refreshes every 5 minutes. |
+| D44 | **AC tile shows Set and Now.** Now = the room's Zigbee sensor (`climate.tempSensor`, default `sensor.temp_sensor_temperature`); if it has no reading, the AC's own reading is shown, marked "(AC)". |
+
+## Set up (once, on the panel LXC)
+```
+bash /opt/home-control-panel/deploy/install.sh          # pulls this version
+bash /opt/home-control-panel/deploy/budget.sh           # asks for the SUMMARY_TOKEN
+```
+`budget.sh` prints `HTTP 200` when it works. If the room sensor's entity ID differs, set `climate.tempSensor` in `app/config.js` (Settings → Diagnostics shows what it found).
+
+## Testing
+`node test/mock-ha.mjs` serves made-up budget numbers from `test/fixtures/budget-summary.json` (this repo is public: never put real figures there). `BUDGET=off` tests the "service not reachable" state.
